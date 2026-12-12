@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merdiven Hesaplayıcısı</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f9; margin: 0; padding: 20px; }
+        .container { max-width: 500px; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h2 { color: #333; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        button { background: #007BFF; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; width: 100%; }
+        button:hover { background: #0056b3; }
+        .result { margin-top: 20px; background: #e9ecef; padding: 15px; border-radius: 4px; }
+        .error { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Merdiven Hesaplayıcısı (Blondel Kuralı)</h2>
+        <div class="form-group">
+            <label for="totalHeight">Kat Yüksekliği (cm):</label>
+            <input type="number" id="totalHeight" value="280">
+        </div>
+        <div class="form-group">
+            <label for="desiredRiser">Hedef Rıht Yüksekliği (cm):</label>
+            <input type="number" id="desiredRiser" value="17">
+        </div>
+        <button onclick="calculateStairs()">Hesapla</button>
+        <div id="result" class="result" style="display:none;"></div>
+    </div>
+
+    <script>
+        function calculateStairs() {
+            // Kat yüksekliği (cm)
+            const H = parseFloat(document.getElementById('totalHeight').value);
+            // İstenen rıht (basamak dikey boyu) yüksekliği
+            const targetRiser = parseFloat(document.getElementById('desiredRiser').value);
+            const resultDiv = id => document.getElementById('result');
+
+            if (isNaN(H) || isNaN(targetRiser) || H <= 0 || targetRiser <= 0) {
+                document.getElementById('result').style.display = 'block';
+                document.getElementById('result').innerHTML = '<span class="error">Lütfen geçerli değerler girin!</span>';
+                return;
+            }
+
+            // 1. Basamak Sayısı Hesabı (Rıht adedi)
+            let n = Math.round(H / targetRiser);
+            let r = H / n; // Gerçek rıht yüksekliği
+
+            // 2. Blondel Formülü (2 * Rıht + Basamak = 63cm standart adım boyu)
+            // 61cm - 64cm aralığı konforlu kabul edilir
+            let g = 63 - (2 * r);
+
+            // Sonuçları göster
+            let html = `<strong>Hesaplama Sonuçları:</strong><br>`;
+            html += `Basamak Sayısı (Rıht Adedi): ${n}<br>`;
+            html += `Gerçek Rıht Yüksekliği (r): ${r.toFixed(2)} cm<br>`;
+            html += `Basamak Derinliği (g): ${g.toFixed(2)} cm<br>`;
+
+            // Ergonomi Kontrolü (Blondel kuralı kontrolü)
+            let blondelSum = (2 * r) + g;
+            html += `Blondel Toplamı (2r + g): ${blondelSum.toFixed(1)} cm (İdeal: 63 cm)<br>`;
+
+            if (r >= 14 && r <= 19 && g >= 24 && g <= 32) {
+                html += `<span style="color: green; font-weight: bold;">✓ Bu merdiven ergonomik ve yönetmeliklere uygundur.</span>`;
+            } else {
+                html += `<span style="color: orange; font-weight: bold;">⚠ Uyarı: Ölçüler standart ergonomik sınırların dışında kalıyor.</span>`;
+            }
+
+            const res = document.getElementById('result');
+            res.style.display = 'block';
+            res.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
